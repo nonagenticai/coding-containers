@@ -42,7 +42,7 @@ coding-gateway (8687)
 | `ContainerMetadataRegistry` | `src/core/container_metadata_registry.py` | JSON-file-based container registry persistence |
 
 **Execution tiers** (for `exec` and agent endpoints):
-1. **Kubernetes** -- if container has a `.svc.cluster.local` endpoint, exec via K8s pod exec
+1. **Kubernetes** -- if the container endpoint is an in-cluster Kubernetes Service address, exec via K8s pod exec
 2. **Agent-host** -- if `AGENT_HOST_URL` is set and container is tracked there, delegate via HTTP
 3. **Docker** -- direct `docker exec` fallback
 
@@ -52,7 +52,7 @@ Auth is provided by `coding_client.auth.middleware.AuthMiddleware` (from the `co
 
 **How it works:**
 1. **Istio-forwarded headers** -- `x-user-id`, `x-tenant-id`, `x-user-roles`, `x-user-name`, `x-user-email`. Set by the Istio mesh / gateway after license-authz validation.
-2. **License token introspection** -- if no Istio headers, a `Bearer` token in the `Authorization` header is introspected against the licences service at `LICENSE_INTROSPECT_URL` (the deployment points it at `licenses.licenses.svc.cluster.local:8544/license/introspect`) to extract tenant context. When the URL is unset, a `Bearer` licence is never introspected.
+2. **License token introspection** -- if no Istio headers, a `Bearer` token in the `Authorization` header is introspected against the licences service at `LICENSE_INTROSPECT_URL` (the deployment points it at the licences service's in-cluster introspect route) to extract tenant context. When the URL is unset, a `Bearer` licence is never introspected.
 3. **Trusted-network bypass** -- requests from RFC1918/loopback IPs with no headers are admitted as the tenant named by `DEFAULT_TENANT_ID`. There is no built-in default: when the variable is unset, a credential-less request is refused rather than assigned a tenant.
 4. **Dev/test API key** -- when `ENVIRONMENT=development` or `testing`, a `Bearer` token matching `DEV_API_KEY` or `TEST_API_KEY` is accepted.
 

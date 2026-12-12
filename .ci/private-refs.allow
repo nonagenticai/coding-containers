@@ -8,3 +8,26 @@
 *:internal_service_token  # Settings field: the caller-vouch bearer token
 *:internal_worker_port    # Settings field: worker container port
 *:\.netloc                # urlsplit().netloc — the guard's `ts\.net` rule matches "parts.netloc"
+#
+# Kubernetes service DNS (`.svc.cluster.local`). Reviewed 2026-12-12 (issue #31).
+# These are in-cluster service addresses (namespace + service + port): functional
+# defaults, runtime-built per-deployment templates, the cluster DNS suffix constant,
+# or synthetic test fixtures. None carries a credential, a node identity or a tailnet
+# address. Each rule names its exact line and host:port; there is deliberately no
+# bare-suffix rule. The two public README mentions of a real endpoint were removed,
+# not allowlisted (see README.md).
+.env.example:16:.*inference-router\.inference-router\.svc\.cluster\.local:8150   # commented-out sample LLM base URL; in-cluster inference-router default
+src/config/settings.py:101:.*secrets\.secrets\.svc\.cluster\.local:8543   # functional default: in-cluster secrets service base URL
+src/config/settings.py:125:.*coding-analysis\.coding-analysis\.svc\.cluster\.local:8688   # functional default: in-cluster coding-analysis east-west URL
+src/core/kubernetes_container_provisioner.py:1216:.*K8s exec path when .*\.svc\.cluster\.local   # docstring: routing-sigil test for the K8s exec path
+src/core/kubernetes_container_provisioner.py:1218:.*service_endpoint = f"http://.*\.svc\.cluster\.local:8687"   # template: per-deployment Service DNS built at runtime, not a fixed host
+src/core/kubernetes_container_provisioner.py:2616:.*"endpoint": f"http://.*\.svc\.cluster\.local:8687"   # template: per-deployment Service DNS built at runtime
+src/core/kubernetes_container_provisioner.py:2714:.*service_endpoint = f"http://.*\.svc\.cluster\.local:8687"   # template: per-deployment Service DNS built at runtime
+src/runtime/protocol.py:5:.*endpoint contained .*\.svc\.cluster\.local   # docstring: describes the backend-selection suffix, names no host
+src/runtime/resolve.py:5:.*Kubernetes if "\.svc\.cluster\.local" in the   # docstring: backend-selection precedence, names no host
+src/runtime/resolve.py:34:CLUSTER_DOMAIN = "\.svc\.cluster\.local"   # functional constant: the Kubernetes cluster DNS suffix
+src/services/agent_service.py:69:.*container_meta and "\.svc\.cluster\.local" in runtime_endpoint   # functional branch: suffix test selects the K8s exec path
+tests/unit/test_container_installer.py:1159:.*api_endpoint=f"http://.*\.coding\.svc\.cluster\.local:8687"   # synthetic fixture endpoint
+tests/unit/test_docker_service.py:2013:.*coding-analysis\.coding-analysis\.svc\.cluster\.local:8688   # synthetic assertion of the settings default
+tests/unit/test_github_client_clone_token.py:26:.*coding-github\.coding-github\.svc\.cluster\.local:8692   # synthetic fixture base URL
+tests/unit/test_workspace_runtime_conformance.py:(334|347|356|380|414|495|509|570):.*svc\.ns\.svc\.cluster\.local:8691   # synthetic fixture endpoint used by _workspace()
